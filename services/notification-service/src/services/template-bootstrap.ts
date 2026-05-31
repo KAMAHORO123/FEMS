@@ -1,0 +1,170 @@
+import { NotificationChannel } from '../generated/prisma/index.js';
+import { prisma } from '../prisma/client.js';
+
+const templates = [
+  {
+    code: 'order-completed-email',
+    name: 'Order Completed Email',
+    channel: NotificationChannel.Email,
+    subject: 'Order {{orderNumber}} completed',
+    body: 'Your order {{orderNumber}} has been completed. Total: RWF {{totalAmount}}.',
+    htmlBody:
+      '<p>Your order <strong>{{orderNumber}}</strong> has been completed.</p><p>Total: RWF {{totalAmount}}</p>',
+    eventType: 'OrderCompleted',
+  },
+  {
+    code: 'invoice-generated-email',
+    name: 'Invoice Generated Email',
+    channel: NotificationChannel.Email,
+    subject: 'Invoice {{invoiceNumber}} ready',
+    body: 'Invoice {{invoiceNumber}} for order {{orderNumber}} is ready. Amount: RWF {{totalAmount}}.',
+    eventType: 'InvoiceGenerated',
+  },
+  {
+    code: 'asset-created-inapp',
+    name: 'Asset Created In-App',
+    channel: NotificationChannel.InApp,
+    subject: 'New extinguisher registered',
+    body: 'Fire extinguisher {{assetCode}} has been registered. Expires on {{expirationDate}}.',
+    eventType: 'AssetCreated',
+  },
+  {
+    code: 'asset-expiring-email',
+    name: 'Asset Expiring Soon Email',
+    channel: NotificationChannel.Email,
+    subject: 'Extinguisher {{assetCode}} expiring soon',
+    body: 'Your fire extinguisher {{assetCode}} expires on {{expirationDate}}. Please schedule inspection or replacement.',
+    eventType: 'AssetExpiringSoon',
+  },
+  {
+    code: 'asset-expiring-inapp',
+    name: 'Asset Expiring Soon In-App',
+    channel: NotificationChannel.InApp,
+    subject: 'Extinguisher expiring soon',
+    body: 'Extinguisher {{assetCode}} expires on {{expirationDate}}.',
+    eventType: 'AssetExpiringSoon',
+  },
+  {
+    code: 'asset-expired-email',
+    name: 'Asset Expired Email',
+    channel: NotificationChannel.Email,
+    subject: 'URGENT: Extinguisher {{assetCode}} has expired',
+    body: 'Your fire extinguisher {{assetCode}} expired on {{expirationDate}}. Replace or service it immediately to stay compliant.',
+    eventType: 'AssetExpired',
+  },
+  {
+    code: 'asset-expired-inapp',
+    name: 'Asset Expired In-App',
+    channel: NotificationChannel.InApp,
+    subject: 'Extinguisher expired',
+    body: 'Extinguisher {{assetCode}} has expired. Immediate action required.',
+    eventType: 'AssetExpired',
+  },
+  {
+    code: 'expiry-reminder-email',
+    name: 'Expiry Reminder Email',
+    channel: NotificationChannel.Email,
+    subject: '{{alertSubject}}',
+    body: '{{alertBody}}',
+    eventType: 'ExpiryReminder',
+  },
+  {
+    code: 'expiry-reminder-inapp',
+    name: 'Expiry Reminder In-App',
+    channel: NotificationChannel.InApp,
+    subject: '{{alertSubject}}',
+    body: '{{alertBody}}',
+    eventType: 'ExpiryReminder',
+  },
+  {
+    code: 'expiry-30-days',
+    name: 'Expiry 30-Day Reminder',
+    channel: NotificationChannel.Email,
+    subject: 'Extinguisher {{assetCode}} expires in 30 days',
+    body: 'Reminder: Your fire extinguisher {{assetCode}} will expire on {{expirationDate}} (about 30 days remaining).',
+    eventType: 'ExpiryAlert30',
+  },
+  {
+    code: 'expiry-30-days-inapp',
+    name: 'Expiry 30-Day In-App',
+    channel: NotificationChannel.InApp,
+    subject: '30-day expiry reminder',
+    body: 'Extinguisher {{assetCode}} expires on {{expirationDate}}.',
+    eventType: 'ExpiryAlert30',
+  },
+  {
+    code: 'expiry-7-days',
+    name: 'Expiry 7-Day Reminder',
+    channel: NotificationChannel.Email,
+    subject: 'Extinguisher {{assetCode}} expires in 7 days',
+    body: 'Your fire extinguisher {{assetCode}} expires on {{expirationDate}} (7 days remaining). Please act soon.',
+    eventType: 'ExpiryAlert7',
+  },
+  {
+    code: 'expiry-7-days-inapp',
+    name: 'Expiry 7-Day In-App',
+    channel: NotificationChannel.InApp,
+    subject: '7-day expiry reminder',
+    body: 'Extinguisher {{assetCode}} expires in 7 days ({{expirationDate}}).',
+    eventType: 'ExpiryAlert7',
+  },
+  {
+    code: 'expiry-on-date',
+    name: 'Expiry On Date Email',
+    channel: NotificationChannel.Email,
+    subject: 'Extinguisher {{assetCode}} expires today',
+    body: 'Your fire extinguisher {{assetCode}} expires today ({{expirationDate}}). Arrange replacement or service immediately.',
+    eventType: 'ExpiryAlertOnDate',
+  },
+  {
+    code: 'expiry-on-date-inapp',
+    name: 'Expiry On Date In-App',
+    channel: NotificationChannel.InApp,
+    subject: 'Extinguisher expires today',
+    body: 'Extinguisher {{assetCode}} expires today. Please arrange replacement or service.',
+    eventType: 'ExpiryAlertOnDate',
+  },
+  {
+    code: 'expiry-overdue',
+    name: 'Expiry Overdue Email',
+    channel: NotificationChannel.Email,
+    subject: 'OVERDUE: Extinguisher {{assetCode}}',
+    body: 'Your fire extinguisher {{assetCode}} expired on {{expirationDate}} and is now overdue. Compliance action is required.',
+    eventType: 'ExpiryAlertOverdue',
+  },
+  {
+    code: 'expiry-overdue-inapp',
+    name: 'Expiry Overdue In-App',
+    channel: NotificationChannel.InApp,
+    subject: 'Extinguisher overdue',
+    body: 'Extinguisher {{assetCode}} is overdue since {{expirationDate}}.',
+    eventType: 'ExpiryAlertOverdue',
+  },
+  {
+    code: 'escalation-created-inapp',
+    name: 'Escalation Created In-App',
+    channel: NotificationChannel.InApp,
+    subject: 'Compliance escalation opened',
+    body: 'Escalation {{escalationId}} opened: {{reason}}',
+    eventType: 'EscalationCreated',
+  },
+  {
+    code: 'service-completed-email',
+    name: 'Service Completed Email',
+    channel: NotificationChannel.Email,
+    subject: 'Service completed for {{assetCode}}',
+    body: 'Service ({{serviceType}}) completed for asset {{assetCode}}.',
+    eventType: 'ServiceCompleted',
+  },
+];
+
+export async function bootstrapNotificationTemplates(): Promise<void> {
+  for (const template of templates) {
+    await prisma.notificationTemplate.upsert({
+      where: { code: template.code },
+      update: template,
+      create: template,
+    });
+  }
+  console.log(`[notification-service] Ensured ${templates.length} notification templates`);
+}

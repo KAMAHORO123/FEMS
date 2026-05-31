@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EscalationStatus {
+  PendingReview
+  UnderReview
+  ContactedCustomer
+  Resolved
+  Escalated
+  Closed
+}
+
+enum RiskLevel {
+  Low
+  Medium
+  High
+  Critical
+}
+
+enum ComplianceActionType {
+  CustomerContacted
+  InspectionScheduled
+  AssetReplacement
+  LegalNotice
+  RegulatoryReport
+  InternalReview
+  Other
+}
+
+model EscalationReport {
+  id              String           @id @default(uuid())
+  reportNumber    String           @unique
+  assetId         String
+  assetCode       String?
+  customerId      String
+  status          EscalationStatus @default(PendingReview)
+  riskLevel       RiskLevel        @default(High)
+  reason          String
+  description     String?
+  expirationDate  DateTime?
+  assignedTo      String?
+  resolvedAt      DateTime?
+  closedAt        DateTime?
+  metadata        Json?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  notes           EscalationNote[]
+  complianceActions ComplianceAction[]
+
+  @@index([status])
+  @@index([riskLevel])
+  @@index([customerId])
+  @@index([assetId])
+  @@index([reportNumber])
+  @@map("escalation_reports")
+}
+
+model EscalationNote {
+  id           String           @id @default(uuid())
+  escalationId String
+  escalation   EscalationReport @relation(fields: [escalationId], references: [id], onDelete: Cascade)
+  content      String
+  createdBy    String?
+  isInternal   Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([escalationId])
+  @@map("escalation_notes")
+}
+
+model ComplianceAction {
+  id           String               @id @default(uuid())
+  escalationId String
+  escalation   EscalationReport     @relation(fields: [escalationId], references: [id], onDelete: Cascade)
+  actionType   ComplianceActionType
+  description  String
+  performedBy  String?
+  performedAt  DateTime?
+  outcome      String?
+  metadata     Json?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([escalationId])
+  @@index([actionType])
+  @@map("compliance_actions")
+}

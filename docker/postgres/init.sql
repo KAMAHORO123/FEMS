@@ -1,0 +1,9 @@
+CREATE DATABASE auth_service_db;
+CREATE DATABASE customer_service_db;
+CREATE DATABASE inventory_service_db;
+CREATE DATABASE order_service_db;
+CREATE DATABASE asset_service_db;
+CREATE DATABASE service_request_service_db;
+CREATE DATABASE notification_service_db;
+CREATE DATABASE reporting_service_db;
+CREATE DATABASE escalation_service_db;

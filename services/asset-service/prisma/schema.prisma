@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AssetStatus {
+  Active
+  ExpiringSoon
+  Expired
+  Serviced
+  NeedsReplacement
+  HighRisk
+}
+
+model FireExtinguisherAsset {
+  id                   String                @id @default(uuid())
+  assetCode            String                @unique
+  customerId           String
+  productId            String
+  productName          String?
+  orderId              String?
+  invoiceId            String?
+  serialNumber         String?               @unique
+  purchaseDate         DateTime              @default(now())
+  installationLocation String?
+  serviceDate          DateTime?
+  nextServiceDate      DateTime?
+  expirationDate       DateTime
+  refillBookedAt       DateTime?
+  status               AssetStatus           @default(Active)
+  notes                String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  histories            AssetHistory[]
+  serviceRecords       AssetServiceRecord[]
+
+  @@index([customerId])
+  @@index([productId])
+  @@index([orderId])
+  @@index([status])
+  @@index([expirationDate])
+  @@index([serialNumber])
+  @@map("fire_extinguisher_assets")
+}
+
+model AssetHistory {
+  id          String                @id @default(uuid())
+  assetId     String
+  eventType   String
+  description String
+  oldStatus   AssetStatus?
+  newStatus   AssetStatus?
+  metadata    Json?
+  createdBy   String?
+  createdAt   DateTime              @default(now())
+  asset       FireExtinguisherAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+  @@index([createdAt])
+  @@map("asset_histories")
+}
+
+model AssetServiceRecord {
+  id              String                @id @default(uuid())
+  assetId         String
+  serviceType     String
+  serviceDate     DateTime              @default(now())
+  technicianId    String?
+  technicianName  String?
+  notes           String?
+  nextServiceDate DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  asset           FireExtinguisherAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+  @@index([serviceDate])
+  @@map("asset_service_records")
+}

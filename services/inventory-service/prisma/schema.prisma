@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductType {
+  DRY_POWDER
+  CO2
+  FOAM
+  WATER
+  WET_CHEMICAL
+  FIRE_BLANKET
+  OTHER
+}
+
+enum StockStatus {
+  available
+  low_stock
+  out_of_stock
+}
+
+enum InventoryTransactionType {
+  sale
+  restock
+  adjustment
+  return
+}
+
+model Product {
+  id                      String                 @id @default(uuid())
+  productName             String
+  productType             ProductType
+  description             String?
+  capacity                String
+  price                   Decimal                @db.Decimal(12, 2)
+  quantityInStock         Int                    @default(0)
+  sku                     String                 @unique
+  brand                   String?
+  imageUrl                String?
+  expirationDate          DateTime?
+  expirationPeriodMonths  Int                    @default(12)
+  serviceIntervalMonths   Int                    @default(6)
+  stockStatus             StockStatus            @default(available)
+  deletedAt               DateTime?
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
+  transactions            InventoryTransaction[]
+  stockAlerts             StockAlert[]
+
+  @@index([productName])
+  @@index([productType])
+  @@index([stockStatus])
+  @@index([deletedAt])
+  @@map("products")
+}
+
+model InventoryTransaction {
+  id              String                   @id @default(uuid())
+  productId       String
+  type            InventoryTransactionType
+  quantityChange  Int
+  quantityBefore  Int
+  quantityAfter   Int
+  referenceId     String?
+  referenceType   String?
+  notes           String?
+  createdBy       String?
+  createdAt       DateTime                 @default(now())
+  product         Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([type])
+  @@index([createdAt])
+  @@map("inventory_transactions")
+}
+
+model StockAlert {
+  id         String      @id @default(uuid())
+  productId  String
+  alertType  StockStatus
+  message    String
+  resolved   Boolean     @default(false)
+  resolvedAt DateTime?
+  createdAt  DateTime    @default(now())
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([resolved])
+  @@map("stock_alerts")
+}

@@ -1,0 +1,30 @@
+{
+  "name": "fire-extinguisher-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fire Extinguisher Management System - Full-stack microservice application",
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n gateway,auth,customer,inventory,order,asset,service-req,notification,reporting,escalation,frontend -c blue,green,yellow,cyan,magenta,red,white,gray,brightBlue,brightGreen,brightYellow \"npm run dev -w @fems/api-gateway\" \"npm run dev -w @fems/auth-service\" \"npm run dev -w @fems/customer-service\" \"npm run dev -w @fems/inventory-service\" \"npm run dev -w @fems/order-billing-service\" \"npm run dev -w @fems/asset-service\" \"npm run dev -w @fems/service-request-service\" \"npm run dev -w @fems/notification-service\" \"npm run dev -w @fems/reporting-service\" \"npm run dev -w @fems/escalation-service\" \"npm run dev -w @fems/frontend\"",
+    "dev:services": "concurrently -n gateway,auth,customer,inventory,order,asset,service-req,notification,reporting,escalation -c blue,green,yellow,cyan,magenta,red,white,gray,brightBlue,brightGreen \"npm run dev -w @fems/api-gateway\" \"npm run dev -w @fems/auth-service\" \"npm run dev -w @fems/customer-service\" \"npm run dev -w @fems/inventory-service\" \"npm run dev -w @fems/order-billing-service\" \"npm run dev -w @fems/asset-service\" \"npm run dev -w @fems/service-request-service\" \"npm run dev -w @fems/notification-service\" \"npm run dev -w @fems/reporting-service\" \"npm run dev -w @fems/escalation-service\"",
+    "build": "npm run build --workspaces --if-present",
+    "generate:all": "npm run prisma:generate --workspaces --if-present",
+    "migrate:all": "npm run prisma:migrate:deploy --workspaces --if-present",
+    "seed:all": "npm run prisma:seed --workspaces --if-present",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prisma": "^5.22.0",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

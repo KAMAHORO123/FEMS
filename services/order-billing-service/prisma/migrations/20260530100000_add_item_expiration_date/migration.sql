@@ -1,0 +1,2 @@
+ALTER TABLE "cart_items" ADD COLUMN IF NOT EXISTS "expirationDate" TIMESTAMP(3);
+ALTER TABLE "order_items" ADD COLUMN IF NOT EXISTS "expirationDate" TIMESTAMP(3);

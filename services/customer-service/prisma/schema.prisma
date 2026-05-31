@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CustomerType {
+  individual
+  business
+  institution
+}
+
+model Customer {
+  id                   String            @id @default(uuid())
+  fullName             String
+  nationalIdOrPassport String?
+  phoneNumber          String
+  email                String            @unique
+  physicalAddress      String?
+  customerType         CustomerType      @default(individual)
+  userId               String?           @unique
+  notes                String?
+  deletedAt            DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  addresses            CustomerAddress[]
+  customerNotes        CustomerNote[]
+
+  @@index([fullName])
+  @@index([phoneNumber])
+  @@index([customerType])
+  @@index([deletedAt])
+  @@index([userId])
+  @@map("customers")
+}
+
+model CustomerAddress {
+  id         String   @id @default(uuid())
+  customerId String
+  label      String?
+  street     String
+  city       String
+  state      String?
+  postalCode String?
+  country    String   @default("Kenya")
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("customer_addresses")
+}
+
+model CustomerNote {
+  id         String   @id @default(uuid())
+  customerId String
+  content    String
+  createdBy  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("customer_notes")
+}
